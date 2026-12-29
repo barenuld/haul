@@ -1,0 +1,8 @@
+name="azeret-mono"
+version="1.002"
+source="https://github.com/displaay/Azeret/archive/3d45a6c3e094f08bfc70551b525bd2037cac51ba.tar.gz"
+sha256="414adf029126230d173d68f06392e6f1976f961dee7022dc0bffbc3a4ee2ed76"
+build() {
+    mkdir -p "$DESTDIR/usr/share/fonts/azeret-mono"
+    cp Azeret-*/fonts/ttf/*.ttf "$DESTDIR/usr/share/fonts/azeret-mono/"
+}
