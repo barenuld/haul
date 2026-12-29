@@ -1,0 +1,11 @@
+name="nano"
+version="9.4"
+source="https://www.nano-editor.org/dist/v9/nano-9.4.tar.gz"
+sha256="9051f8481a2b153f16ea5266e54def460271403b9973571bcc117cf3c4d98bc1"
+depends="ncurses"
+build() {
+    cd nano-9.4
+    CC=clang ./configure --prefix=/usr --disable-nls --disable-speller
+    make
+    make DESTDIR="$DESTDIR" install
+}
