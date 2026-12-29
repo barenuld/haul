@@ -1,0 +1,11 @@
+name="cmus"
+version="2.12.0"
+source="https://github.com/cmus/cmus/archive/refs/tags/v2.12.0.tar.gz"
+sha256="44b96cd5f84b0d84c33097c48454232d5e6a19cd33b9b6503ba9c13b6686bfc7"
+depends="ncurses flac"
+build() {
+    cd cmus-2.12.0
+    CC=clang ./configure prefix=/usr CONFIG_FLAC=y CONFIG_OPUS=n CONFIG_VORBIS=n CONFIG_MAD=n CONFIG_AAC=n CONFIG_MP4=n CONFIG_FFMPEG=n CONFIG_PULSE=n CONFIG_ALSA=y
+    make
+    make DESTDIR="$DESTDIR" install
+}
