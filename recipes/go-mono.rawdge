@@ -1,0 +1,8 @@
+name="go-mono"
+version="2.0"
+source="https://github.com/golang/image/archive/eae7e8f60254a10df19f06d97f8ea61e95408f32.tar.gz"
+sha256="0dfcaf94f8ed87cf7c32a52d54ee8339f8224b54081f0ffe02ffe6032081cf7c"
+build() {
+    mkdir -p "$DESTDIR/usr/share/fonts/go-mono"
+    cp image-*/font/gofont/ttfs/Go-Mono*.ttf "$DESTDIR/usr/share/fonts/go-mono/"
+}
