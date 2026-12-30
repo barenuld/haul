@@ -6,7 +6,7 @@ depends="libxt libxext"
 build() {
     cd libXpm-3.5.19
     ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-open-zfile --disable-unit-tests
-    make -j"$(nproc)"
-    make DESTDIR="$DESTDIR" install
+    make -j"$(nproc)" SUBDIRS="include src"
+    make DESTDIR="$DESTDIR" SUBDIRS="include src" install
     rm -f "$DESTDIR"/usr/lib/*.la
 }

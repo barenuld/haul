@@ -2,7 +2,7 @@ name="xorg-server"
 version="21.1.24"
 source="http://archive.ubuntu.com/ubuntu/pool/main/x/xorg-server/xorg-server_21.1.24.orig.tar.gz"
 sha256="d01ccd7ba48ec9d6815aeef5fb408d0c307ab6be21d20ff0b54b11f1c2b8a075"
-depends="pixman libxfont2 libxkbfile libxau libxcvt libdrm libpciaccess eudev xkeyboard-config"
+depends="cpp pixman libxfont2 libxkbfile libxau libxcvt libdrm libpciaccess eudev xkeyboard-config"
 build() {
     cd xorg-server-21.1.24
     meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dxorg=true -Dxephyr=false -Dxnest=false -Dxvfb=false -Dglamor=false -Dglx=false -Ddri1=false -Ddri3=false -Dpciaccess=true -Dudev=true -Dsystemd_logind=false -Dint10=false -Dvgahw=false -Dsha1=libcrypto -Dxdmcp=false -Dxdm-auth-1=false -Dsecure-rpc=false -Dlibunwind=false -Dxkb_dir=/usr/share/X11/xkb -Dxkb_output_dir=/var/lib/xkb -Ddefault_font_path=built-ins

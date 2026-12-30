@@ -2,7 +2,7 @@ name="xinit"
 version="1.4.2"
 source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xinit/xinit_1.4.2.orig.tar.gz"
 sha256="9121c9162f6dedab1229a8c4ed4021c4d605699cb0da580ac2ee1b0c96b3f60e"
-depends="xorg-server xf86-input-libinput xterm xauth"
+depends="cpp xorg-server xf86-input-libinput xterm xauth"
 build() {
     cd xinit-1.4.2
     ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --with-xinitdir=/usr/lib/X11/xinit
