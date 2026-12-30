@@ -1,0 +1,12 @@
+name="pkgconf"
+version="3.0.12"
+source="https://github.com/pkgconf/pkgconf/archive/refs/tags/pkgconf-3.0.12.tar.gz"
+sha256="fb6ec2f65da3a58e855fecea88cf7ec337bb5eab190fb6c367758740aba89308"
+depends="meson"
+build() {
+    cd pkgconf-pkgconf-3.0.12
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+    ln -s pkgconf "$DESTDIR/usr/bin/pkg-config"
+}

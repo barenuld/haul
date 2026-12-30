@@ -1,0 +1,11 @@
+name="python"
+version="3.15.3"
+source="https://github.com/python/cpython/archive/refs/tags/v3.15.3.tar.gz"
+sha256="bb2fa99ef74684419b75463a854c8c057307dec7751fc27b91efa0a1961b4ed5"
+depends="zlib libffi expat"
+build() {
+    cd cpython-3.15.3
+    ./configure --prefix=/usr --without-ensurepip --with-system-expat --disable-test-modules
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+}
