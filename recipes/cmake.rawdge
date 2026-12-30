@@ -1,0 +1,11 @@
+name="cmake"
+version="4.5.2"
+source="https://cmake.org/files/v4.5/cmake-4.5.2.tar.gz"
+sha256="643d30d1e939eaf827a9a8c4f1ec3ff67c2f6df9f8b90dc523f2c37eb545a2a7"
+depends="zlib"
+build() {
+    cd cmake-4.5.2
+    CC=clang CXX=clang++ ./bootstrap --prefix=/usr --parallel="$(nproc)" -- -DCMAKE_BUILD_TYPE=Release -DCMAKE_USE_OPENSSL=OFF -DBUILD_CursesDialog=OFF
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+}
