@@ -1,0 +1,11 @@
+name="bdftopcf"
+version="1.1.1"
+source="https://www.x.org/releases/individual/util/bdftopcf-1.1.1.tar.gz"
+sha256="3291df9910c006a0345f3eac485e2a5734bbb79a0d97bf1f2b4cddad48fb1bc4"
+depends="libxfont2"
+build() {
+    cd bdftopcf-1.1.1
+    CC=clang ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+}
