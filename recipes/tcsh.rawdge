@@ -1,0 +1,11 @@
+name="tcsh"
+version="6.24.16"
+source="https://ftp.kaist.ac.kr/macports/distfiles/tcsh/tcsh-6_24_16.tar.gz"
+sha256="aa8b6eeca8b93db659a7ebf421a7089b3f7f8457deba34170cd146b92fe60546"
+depends="ncurses"
+build() {
+    cd tcsh-TCSH6_24_16
+    CC=clang ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+}
