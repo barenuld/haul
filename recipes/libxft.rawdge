@@ -1,0 +1,12 @@
+name="libxft"
+version="2.3.9"
+source="https://www.x.org/releases/individual/lib/libXft-2.3.9.tar.gz"
+sha256="47c157fb4d0308f8b9604b74c29bb902b019eb97031f8fbf5ab62aa9f147a104"
+depends="libxrender fontconfig freetype"
+build() {
+    cd libXft-2.3.9
+    CC=clang ./configure --prefix=/usr
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}
