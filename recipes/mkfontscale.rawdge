@@ -1,0 +1,11 @@
+name="mkfontscale"
+version="1.2.3"
+source="https://www.x.org/releases/individual/app/mkfontscale-1.2.3.tar.gz"
+sha256="3a026b468874eb672a1d0a57dbd3ddeda4f0df09886caf97d30097b70c2df3f8"
+depends="libxfont2 freetype"
+build() {
+    cd mkfontscale-1.2.3
+    CC=clang ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+}
