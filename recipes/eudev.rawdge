@@ -1,0 +1,14 @@
+name="eudev"
+version="3.3.2"
+source="https://github.com/eudev-project/eudev/releases/download/v3.3.2/eudev-3.3.2.tar.gz"
+sha256="ccd413076d331ca0e59a33e6f0e1613fba117af7d8a27d34530e88825ba24579"
+depends="gperf pkgconf"
+build() {
+    cd eudev-3.3.2
+    ./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
+        --sysconfdir=/etc --disable-blkid --disable-selinux --disable-kmod \
+        --disable-manpages --disable-static
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -rf "$DESTDIR/etc" "$DESTDIR/var"
+}

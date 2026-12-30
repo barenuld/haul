@@ -1,0 +1,15 @@
+name="dbus"
+version="1.16.2"
+source="http://archive.ubuntu.com/ubuntu/pool/main/d/dbus/dbus_1.16.2.orig.tar.xz"
+sha256="0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2"
+depends="expat meson pkgconf"
+build() {
+    cd dbus-1.16.2
+    meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var \
+        --buildtype=release -Druntime_dir=/run -Dsystemd=disabled -Dmodular_tests=disabled \
+        -Ddoxygen_docs=disabled -Dxml_docs=disabled -Dducktype_docs=disabled -Dqt_help=disabled \
+        -Dx11_autolaunch=disabled -Dselinux=disabled -Dapparmor=disabled -Dlibaudit=disabled
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+    rm -rf "$DESTDIR/etc" "$DESTDIR/var" "$DESTDIR/run"
+}
