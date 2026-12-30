@@ -1,0 +1,12 @@
+name="xtrans"
+version="1.6.0"
+source="http://archive.ubuntu.com/ubuntu/pool/main/x/xtrans/xtrans_1.6.0.orig.tar.gz"
+sha256="936b74c60b19c317c3f3cb1b114575032528dbdaf428740483200ea874c2ca0a"
+depends="pkgconf"
+build() {
+    cd xtrans-1.6.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

@@ -1,0 +1,12 @@
+name="libpthread-stubs"
+version="0.5"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/libp/libpthread-stubs/libpthread-stubs_0.5.orig.tar.gz"
+sha256="593196cc746173d1e25cb54a93a87fd749952df68699aab7e02c085530e87747"
+depends="pkgconf"
+build() {
+    cd libpthread-stubs-0.5
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

@@ -1,0 +1,12 @@
+name="libsm"
+version="1.2.6"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libs/libsm/libsm_1.2.6.orig.tar.gz"
+sha256="166b4b50d606cdd83f1ddc61b5b9162600034f848b3e32ccbb0e63536b7d6cdd"
+depends="libice"
+build() {
+    cd libSM-1.2.6
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-docs --without-libuuid
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

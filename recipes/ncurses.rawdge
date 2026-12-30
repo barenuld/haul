@@ -1,10 +1,14 @@
 name="ncurses"
-version="6.5"
-source="https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz"
-sha256="136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6"
+version="6.6+20260608"
+source="http://archive.ubuntu.com/ubuntu/pool/main/n/ncurses/ncurses_6.6%2b20260608.orig.tar.gz"
+sha256="3b91eb714ba61b9ebfcfe09cf8e7c1c45cf2e8a6282f5887fb942db514ae93bd"
+depends="pkgconf"
 build() {
-    cd ncurses-6.5
-    CC=clang ./configure --prefix=/usr --with-shared --without-debug --without-ada --enable-widec --without-progs
-    make
+    cd ncurses-6.6-20260608
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --with-shared --without-normal --without-debug --without-ada --without-cxx-binding --without-manpages --without-tests --enable-pc-files --with-pkg-config-libdir=/usr/lib/pkgconfig
+    make -j"$(nproc)"
     make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+    for l in ncurses curses tinfo; do ln -sf libncursesw.so "$DESTDIR/usr/lib/lib$l.so"; done
+    rm -f "$DESTDIR/usr/bin/clear" "$DESTDIR/usr/bin/reset"
 }

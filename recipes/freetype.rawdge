@@ -1,0 +1,12 @@
+name="freetype"
+version="2.14.3+dfsg"
+source="http://archive.ubuntu.com/ubuntu/pool/main/f/freetype/freetype_2.14.3%2bdfsg.orig.tar.xz"
+sha256="dc1bec263a6fffa436029efe6428f601d6b1a0b800837508ee3e49bbab8f1006"
+depends="zlib pkgconf"
+build() {
+    cd freetype-2.14.3
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --without-harfbuzz --without-bzip2 --without-png --without-brotli
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

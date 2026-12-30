@@ -1,0 +1,12 @@
+name="xkbcomp"
+version="7.7+9build1"
+source="http://archive.ubuntu.com/ubuntu/pool/main/x/x11-xkb-utils/x11-xkb-utils_7.7%2b9build1.tar.xz"
+sha256="2f7fee7b72120f32dcad6bf8f49d00994d064cdbe5aaffc93920356a3c84cdd8"
+depends="libxkbfile"
+build() {
+    cd x11-xkb-utils-7.7+9build1/xkbcomp
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

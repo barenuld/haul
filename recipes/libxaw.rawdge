@@ -1,0 +1,12 @@
+name="libxaw"
+version="1.0.16"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxaw/libxaw_1.0.16.orig.tar.gz"
+sha256="012f90adf8739f2f023d63a5fee1528949cf2aba92ef7ac1abcfc2ae9cf28798"
+depends="libxmu libxpm"
+build() {
+    cd libXaw-1.0.16
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-specs
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

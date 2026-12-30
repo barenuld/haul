@@ -1,0 +1,12 @@
+name="libxt"
+version="1.2.1"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxt/libxt_1.2.1.orig.tar.gz"
+sha256="6da1bfa9dd0ed87430a5ce95b129485086394df308998ebe34d98e378e3dfb33"
+depends="libsm libx11"
+build() {
+    cd libXt-1.2.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-specs --with-appdefaultdir=/usr/share/X11/app-defaults
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

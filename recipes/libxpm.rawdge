@@ -1,0 +1,12 @@
+name="libxpm"
+version="3.5.19"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxpm/libxpm_3.5.19.orig.tar.gz"
+sha256="f241f705c607fba1a53338f7e1c12005d6da326b5cb55a11a10847781b4578c0"
+depends="libxt libxext"
+build() {
+    cd libXpm-3.5.19
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-open-zfile --disable-unit-tests
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

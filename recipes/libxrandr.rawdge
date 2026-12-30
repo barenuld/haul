@@ -1,0 +1,12 @@
+name="libxrandr"
+version="1.5.4"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxrandr/libxrandr_1.5.4.orig.tar.gz"
+sha256="c72c94dc3373512ceb67f578952c5d10915b38cc9ebb0fd176a49857b8048e22"
+depends="libxext libxrender"
+build() {
+    cd libXrandr-1.5.4
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

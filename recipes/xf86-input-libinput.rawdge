@@ -1,0 +1,12 @@
+name="xf86-input-libinput"
+version="1.5.0"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xserver-xorg-input-libinput/xserver-xorg-input-libinput_1.5.0.orig.tar.gz"
+sha256="936ce0ad647b49eb332c7d72945e346ffc61d48a45a009e3f0403a90dbf5908e"
+depends="xorg-server libinput"
+build() {
+    cd xf86-input-libinput-1.5.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --with-xorg-conf-dir=/usr/share/X11/xorg.conf.d
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

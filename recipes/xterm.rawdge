@@ -1,0 +1,13 @@
+name="xterm"
+version="411"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xterm/xterm_411.orig.tar.gz"
+sha256="969be283670deadd66934865c4de6c5ab045e3a3facc2b228decf91a20d8c36c"
+depends="libxaw libxmu libxt libxpm ncurses"
+build() {
+    cd xterm-411
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-freetype --disable-setuid --disable-setgid --with-app-defaults=/usr/share/X11/app-defaults --with-tty-group=tty
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+    rm -f "$DESTDIR/usr/bin/resize"
+}

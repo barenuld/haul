@@ -1,0 +1,13 @@
+name="xkeyboard-config"
+version="2.48"
+source="http://archive.ubuntu.com/ubuntu/pool/main/x/xkeyboard-config/xkeyboard-config_2.48.orig.tar.xz"
+sha256="b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5"
+depends="xkbcomp"
+build() {
+    cd xkeyboard-config-2.48
+    # The .lst index files require Perl; they are not needed by the X server.
+    sed -i '/xml2lst = find_program/d; /# Third: generate/,/^endforeach/{/^endforeach/!d}' rules/meson.build
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dnls=false
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+}

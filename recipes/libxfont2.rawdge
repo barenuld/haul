@@ -1,0 +1,12 @@
+name="libxfont2"
+version="2.0.9"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxfont/libxfont_2.0.9.orig.tar.gz"
+sha256="8564b4df365bc5a6cb0c15900dc688f6e8f47b00a8571c6708c916dfb85066ba"
+depends="xorgproto xtrans libfontenc freetype"
+build() {
+    cd libXfont2-2.0.9
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-devel-docs
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

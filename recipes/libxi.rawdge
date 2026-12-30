@@ -1,0 +1,12 @@
+name="libxi"
+version="1.8.2"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxi/libxi_1.8.2.orig.tar.gz"
+sha256="5542daec66febfeb6f51d57abfa915826efe2e3af57534f4105b82240ea3188d"
+depends="libxext libxfixes"
+build() {
+    cd libXi-1.8.2
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-specs --disable-docs
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

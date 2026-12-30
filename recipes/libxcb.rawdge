@@ -1,0 +1,12 @@
+name="libxcb"
+version="1.17.0"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxcb/libxcb_1.17.0.orig.tar.gz"
+sha256="2c69287424c9e2128cb47ffe92171e10417041ec2963bceafb65cb3fcf8f0b85"
+depends="xcb-proto libpthread-stubs libxau libxdmcp"
+build() {
+    cd libxcb-1.17.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}
