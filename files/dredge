@@ -34,6 +34,14 @@ progress_draw() {
         "$bar_rows" "$bar" "$bar_done" "$bar_total" "$bar_current"
 }
 
+progress_filter() {
+    local line
+    while IFS= read -r line || [ -n "$line" ]; do
+        printf '%s\n' "$line"
+        progress_draw
+    done
+}
+
 progress_init() {
     bar_total="$1" bar_done=0 bar_current=""
     if [ -t 1 ] && [ "$bar_total" -gt 0 ]; then
@@ -210,7 +218,7 @@ build_package() {
     tar -xf "$file" -C "$b/build"
     export DESTDIR="$b/dest" CC=cc CXX=c++ AR=llvm-ar RANLIB=llvm-ranlib
     echo "dredge: building $pkg $version"
-    ( cd "$b/build" && set -e && build ) 2>&1 | tee "$LOGS/$pkg.log"
+    ( cd "$b/build" && set -e && build ) 2>&1 | tee "$LOGS/$pkg.log" | progress_filter
     progress_draw
     [ -n "$(find "$DESTDIR" -type f -o -type l)" ] || die "the recipe installed no files: $pkg"
     tar -C "$DESTDIR" -czf "$out.partial" .
