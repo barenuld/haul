@@ -1,0 +1,11 @@
+name="xrdb"
+version="1.2.2"
+source="https://www.x.org/releases/individual/app/xrdb-1.2.2.tar.gz"
+sha256="db2d774a35ae2f7e7ac61cc2de0dcae27fc2aa14399c35721f8300e63ea73549"
+depends="libx11 libxmu"
+build() {
+    cd xrdb-1.2.2
+    CC=clang ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+}
