@@ -1,0 +1,11 @@
+name="rxvt-unicode"
+version="9.32"
+source="http://dist.schmorp.de/rxvt-unicode/rxvt-unicode-9.32.tar.bz2"
+sha256="2f81c16bffb16f97c4633032e08a7ef08c000f81eb05853e950febc6c33328dd"
+depends="libx11 libxft fontconfig freetype ncurses"
+build() {
+    cd rxvt-unicode-9.32
+    CXX=clang++ CC=clang ./configure --prefix=/usr --enable-256-color --enable-xft --disable-perl --disable-utmp --disable-wtmp --disable-lastlog
+    make
+    make DESTDIR="$DESTDIR" install
+}

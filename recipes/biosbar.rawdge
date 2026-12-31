@@ -1,0 +1,11 @@
+name="biosbar"
+version="1.0"
+source="https://raw.githubusercontent.com/barenuld/haul/main/files/biosbar-1.0.tar.gz"
+sha256="13c72bc300c76680f150887e580686c25236a21a00c329904a703c3a578a3269"
+depends="libx11 libxft pkgconf"
+build() {
+    cd biosbar-1.0
+    make CC=clang
+    mkdir -p "$DESTDIR/usr/bin"
+    install -m 755 biosbar "$DESTDIR/usr/bin/biosbar"
+}

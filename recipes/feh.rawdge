@@ -1,0 +1,10 @@
+name="feh"
+version="3.11.2"
+source="https://feh.finalrewind.org/feh-3.11.2.tar.bz2"
+sha256="020f8bce84c709333dcc6ec5fff36313782e0b50662754947c6585d922a7a7b2"
+depends="imlib2 libx11 libxinerama"
+build() {
+    cd feh-3.11.2
+    make CC=clang PREFIX=/usr
+    make DESTDIR="$DESTDIR" PREFIX=/usr install
+}
