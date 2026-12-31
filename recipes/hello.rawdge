@@ -1,6 +1,6 @@
 name="hello"
 version="1.0"
-source="https://github.com/barenuld/haul/releases/download/hello-1.0/hello-1.0.tar.gz"
+source="https://raw.githubusercontent.com/barenuld/haul/main/files/hello-1.0.tar.gz"
 sha256="87123c6b4b1641a6d793f416541c957c3ce8e31220d9e1da7c1bbc27e30c178f"
 build() {
     cd hello-1.0

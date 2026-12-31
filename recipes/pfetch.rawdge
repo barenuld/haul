@@ -1,0 +1,10 @@
+name="pfetch"
+version="1.0"
+source="https://raw.githubusercontent.com/barenuld/haul/main/files/pfetch-1.0.tar.gz"
+sha256="b4c4e3186469bbfc2adfcc407a7ee1f594e15e9e504629ed0fc16d51b6d33f5e"
+build() {
+    cd pfetch-1.0
+    mkdir -p "$DESTDIR/usr/bin"
+    cp pfetch "$DESTDIR/usr/bin/pfetch"
+    chmod 755 "$DESTDIR/usr/bin/pfetch"
+}
