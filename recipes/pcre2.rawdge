@@ -1,0 +1,12 @@
+name="pcre2"
+version="10.46"
+source="http://archive.ubuntu.com/ubuntu/pool/main/p/pcre2/pcre2_10.46.orig.tar.gz"
+sha256="8d28d7f2c3b970c3a4bf3776bcbb5adfc923183ce74bc8df1ebaad8c1985bd07"
+depends="pkgconf"
+build() {
+    cd pcre2-10.46
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --enable-jit --disable-static
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

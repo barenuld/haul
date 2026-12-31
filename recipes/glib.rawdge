@@ -1,0 +1,11 @@
+name="glib"
+version="2.90.0"
+source="http://archive.ubuntu.com/ubuntu/pool/main/g/glib2.0/glib2.0_2.90.0.orig.tar.xz"
+sha256="17d15cac2af80a33271127408e0abc2748eb297c595c2a26409e81e14e7d1b8f"
+depends="libffi pcre2 zlib meson pkgconf"
+build() {
+    cd glib-2.90.0
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dtests=false -Dnls=disabled -Dselinux=disabled -Dlibmount=disabled -Dsysprof=disabled -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false -Dlibelf=disabled
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+}

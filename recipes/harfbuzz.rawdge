@@ -1,0 +1,11 @@
+name="harfbuzz"
+version="12.3.2"
+source="http://archive.ubuntu.com/ubuntu/pool/main/h/harfbuzz/harfbuzz_12.3.2.orig.tar.xz"
+sha256="6f6db164359a2da5a84ef826615b448b33e6306067ad829d85d5b0bf936f1bb8"
+depends="glib freetype"
+build() {
+    cd harfbuzz-12.3.2
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dtests=disabled -Ddocs=disabled -Dicu=disabled -Dcairo=disabled -Dintrospection=disabled -Dgobject=enabled
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+}

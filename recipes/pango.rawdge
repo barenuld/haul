@@ -1,0 +1,11 @@
+name="pango"
+version="1.52.1+ds"
+source="http://archive.ubuntu.com/ubuntu/pool/main/p/pango1.0/pango1.0_1.52.1+ds.orig.tar.xz"
+sha256="12d67d8182cbb2ae427406df9bab5ce2ff5619102bf2a0fc6331d80a9914b139"
+depends="glib cairo harfbuzz fribidi fontconfig"
+build() {
+    cd pango-1.52.1
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dintrospection=disabled -Dxft=disabled -Dlibthai=disabled
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+}
