@@ -1,5 +1,4 @@
 #!/bin/sh
-# dredge - Barenuld package manager. Version 2.0.0.
 set -euo pipefail
 umask 022
 
@@ -180,18 +179,28 @@ resolve() {
 
 build_package() {
     local pkg="$1" out="$2" b="$work/$1"
-    name="" version="" source="" sha256="" depends=""
+    name="" version="" source="" sha256="" depends="" mirrors=""
     . "$work/recipes/$pkg"
     [ -n "$source" ] || die "recipe lacks a source: $pkg"
     echo "$sha256" | grep -qE '^[0-9a-f]{64}$' || die "recipe lacks a valid sha256: $pkg"
 
     file="$CACHE/${source##*/}"
     if [ ! -f "$file" ] || ! echo "$sha256  $file" | sha256sum -c - >/dev/null 2>&1; then
-        if [ -t 1 ]; then
-            curl -fL --progress-bar -o "$file" "$source" || die "download failed: $source"
-        else
-            curl -fL -o "$file" "$source" || die "download failed: $source"
-        fi
+        ok=0
+        for url in "$source" $mirrors "$HAUL/files/${source##*/}"; do
+            if [ -t 1 ]; then
+                curl -fL --progress-bar -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
+            else
+                curl -fL -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
+            fi
+            if echo "$sha256  $file" | sha256sum -c - >/dev/null 2>&1; then
+                ok=1
+                break
+            fi
+            echo "dredge: sha256 mismatch from $url, trying next mirror" >&2
+            rm -f "$file"
+        done
+        [ "$ok" = 1 ] || die "download failed from every source and mirror: $pkg"
         progress_draw
     fi
     echo "$sha256  $file" | sha256sum -c - >/dev/null 2>&1 \
@@ -421,7 +430,6 @@ cmd_why() {
     why_chain "$1" ""
 }
 
-# Print "pkg installed-version available-version" for outdated packages.
 outdated_list() {
     local pkg version id
     work="$(mktemp -d)"
@@ -470,11 +478,9 @@ cmd_autoremove() {
     local yes=0 pkg dep needed orphans answer
     [ "${1:-}" = "--yes" ] && yes=1
     lock
-    # Nothing marked yet means we cannot tell roots from dependencies.
     if ! ls "$DB"/*.explicit >/dev/null 2>&1; then
         die "no packages are marked explicit yet; run 'dredge mark <package>...' for the packages you want to keep, then autoremove"
     fi
-    # Needed = explicit packages plus everything they depend on, transitively.
     needed=""
     local queue=""
     for pkg in $(installed_list); do
