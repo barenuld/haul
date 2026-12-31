@@ -1,0 +1,12 @@
+name="gettext"
+version="1.0"
+source="http://archive.ubuntu.com/ubuntu/pool/main/g/gettext/gettext_1.0.orig.tar.xz"
+sha256="71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7"
+depends="libxml2 ncurses pkgconf"
+build() {
+    cd gettext-1.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-java --disable-csharp --disable-openmp --disable-static --without-emacs
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

@@ -1,0 +1,12 @@
+name="at-spi2-core"
+version="2.62.0"
+source="http://archive.ubuntu.com/ubuntu/pool/main/a/at-spi2-core/at-spi2-core_2.62.0.orig.tar.xz"
+sha256="03a94f7bf35f300daf2843a37cdf36479a91bc53f59a8ea437c79e25d95d1de3"
+depends="glib dbus libxml2 libx11 libxtst libxi gettext"
+build() {
+    cd at-spi2-core-2.62.0
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dintrospection=disabled -Ddocs=false -Duse_systemd=false -Dgtk2_atk_adaptor=false -Ddefault_bus=dbus-daemon -Ddbus_daemon=/usr/bin/dbus-daemon
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+    rm -rf "$DESTDIR/etc"
+}

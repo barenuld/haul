@@ -1,0 +1,12 @@
+name="libxcursor"
+version="1.2.3"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxcursor/libxcursor_1.2.3.orig.tar.gz"
+sha256="74e72da27e61cc2cfd2e267c14f500ea47775850048ee0b00362a55c9b60ee9b"
+depends="libxrender libxfixes"
+build() {
+    cd libXcursor-1.2.3
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

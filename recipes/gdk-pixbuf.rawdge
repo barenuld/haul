@@ -1,0 +1,11 @@
+name="gdk-pixbuf"
+version="2.44.8+dfsg"
+source="http://archive.ubuntu.com/ubuntu/pool/main/g/gdk-pixbuf/gdk-pixbuf_2.44.8%2bdfsg.orig.tar.xz"
+sha256="d8353493a93fb9eddc66946e17e60a38c2e998f26f3822d11078938b9e962bc5"
+depends="glib libpng shared-mime-info gettext"
+build() {
+    cd gdk-pixbuf-2.44.8
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dglycin=disabled -Dbuiltin_loaders=all -Djpeg=disabled -Dtiff=disabled -Dgif=enabled -Dintrospection=disabled -Dtests=false -Dman=false -Ddocumentation=false -Dinstalled_tests=false
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+}

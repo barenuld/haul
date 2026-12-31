@@ -1,0 +1,30 @@
+name="gtk3"
+version="3.24.52"
+source="http://archive.ubuntu.com/ubuntu/pool/main/g/gtk%2b3.0/gtk%2b3.0_3.24.52.orig.tar.xz"
+sha256="80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f"
+depends="glib pango cairo gdk-pixbuf at-spi2-core libepoxy libx11 libxext libxi libxrandr libxrender libxfixes libxcursor libxinerama libxcomposite libxdamage fontconfig gettext shared-mime-info adwaita-icon-theme dejavu-fonts"
+build() {
+    cd gtk-3.24.52
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dx11_backend=true -Dwayland_backend=false -Dbroadway_backend=false -Dintrospection=false -Dgtk_doc=false -Dman=false -Dtests=false -Dexamples=false -Ddemos=true -Dprint_backends=file -Dcolord=no -Dinstalled_tests=false
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+    rm -rf "$DESTDIR/etc"
+    mkdir -p "$DESTDIR/usr/bin"
+    cat > "$DESTDIR/usr/bin/update-caches" <<'CACHES'
+#!/bin/sh
+# Rebuild the desktop caches. Run after installing or removing packages.
+[ "$(id -u)" = 0 ] || { echo "update-caches: root privileges are required" >&2; exit 1; }
+mount -o remount,bind,rw /usr 2>/dev/null
+trap 'mount -o remount,bind,ro /usr' EXIT
+echo "Compiling settings schemas"
+glib-compile-schemas /usr/share/glib-2.0/schemas
+echo "Updating the MIME database"
+update-mime-database /usr/share/mime
+for theme in /usr/share/icons/*; do
+    [ -f "$theme/index.theme" ] && gtk-update-icon-cache -qtf "$theme"
+done
+fc-cache -f
+echo "Caches updated."
+CACHES
+    chmod 755 "$DESTDIR/usr/bin/update-caches"
+}
