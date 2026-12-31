@@ -5,6 +5,8 @@ sha256="b67f297d5e73e4ecb084f92d1ece2c376c56a96110af6ff788d3bfd384666134"
 depends="libx11 libxft libxrandr libbsd byacc pkgconf"
 build() {
     cd cwm-1.0
-    make CC=clang YACC=yacc PREFIX=/usr
+    mkdir -p .bin
+    ln -sf /usr/bin/yacc .bin/byacc
+    PATH="$PWD/.bin:$PATH" make CC=clang PREFIX=/usr
     make DESTDIR="$DESTDIR" PREFIX=/usr install
 }
