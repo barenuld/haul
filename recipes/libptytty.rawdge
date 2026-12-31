@@ -7,7 +7,7 @@ build() {
     cd libptytty-2.0
     mkdir build
     cd build
-    cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DPT_UTMP_FILE=/run/utmp ..
+    cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DPT_UTMP_FILE=/run/utmp -DWTMP_SUPPORT=OFF -DLASTLOG_SUPPORT=OFF ..
     make
     make DESTDIR="$DESTDIR" install
 }
