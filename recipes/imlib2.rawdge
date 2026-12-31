@@ -1,0 +1,11 @@
+name="imlib2"
+version="1.12.5"
+source="https://downloads.sourceforge.net/enlightenment/imlib2-1.12.5.tar.xz"
+sha256="fa2315f28379b430a6e6605b4284b07be06a3ef422d4f5e1c9bb24714c4cf6dd"
+depends="libx11 libxext freetype libpng"
+build() {
+    cd imlib2-1.12.5
+    CC=clang ./configure --prefix=/usr --without-jpeg --without-gif --without-tiff --without-webp --without-heif --without-jxl --without-ps --without-y4m --disable-amd64 --disable-mmx
+    make
+    make DESTDIR="$DESTDIR" install
+}

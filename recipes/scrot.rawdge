@@ -1,0 +1,11 @@
+name="scrot"
+version="1.12.1"
+source="https://github.com/resurrecting-open-source-projects/scrot/releases/download/1.12.1/scrot-1.12.1.tar.gz"
+sha256="45bed70abd74ffeeec08b75089ba44900291e9c86309bcce892ccc7ece8f1e61"
+depends="libx11 libxcomposite libxfixes imlib2"
+build() {
+    cd scrot-1.12.1
+    CC=clang ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+}
