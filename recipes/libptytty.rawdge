@@ -1,0 +1,13 @@
+name="libptytty"
+version="2.0"
+source="http://dist.schmorp.de/libptytty/libptytty-2.0.tar.gz"
+sha256="8033ed3aadf28759660d4f11f2d7b030acf2a6890cb0f7926fb0cfa6739d31f7"
+depends="cmake"
+build() {
+    cd libptytty-2.0
+    mkdir build
+    cd build
+    cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DPT_UTMP_FILE=/run/utmp ..
+    make
+    make DESTDIR="$DESTDIR" install
+}
