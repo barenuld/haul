@@ -2,6 +2,7 @@ name="cairo"
 version="1.18.4"
 source="http://archive.ubuntu.com/ubuntu/pool/main/c/cairo/cairo_1.18.4.orig.tar.xz"
 sha256="445ed8208a6e4823de1226a74ca319d3600e83f6369f99b14265006599c32ccb"
+mirrors="https://deb.debian.org/debian/pool/main/c/cairo/cairo_1.18.4.orig.tar.xz"
 depends="glib libpng pixman freetype fontconfig libx11 libxext libxrender libxcb"
 build() {
     cd cairo-1.18.4
