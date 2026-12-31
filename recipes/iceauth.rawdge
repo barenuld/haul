@@ -1,0 +1,12 @@
+name="iceauth"
+version="7.7+11build1"
+source="http://archive.ubuntu.com/ubuntu/pool/main/x/x11-xserver-utils/x11-xserver-utils_7.7%2b11build1.tar.xz"
+sha256="acbaca55bc0d5a0cd371f1019fb1e5ff8457e87f79e72a67c90f609f865d72d2"
+depends="libice"
+build() {
+    cd x11-xserver-utils-7.7+11build1/iceauth
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-}
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

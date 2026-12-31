@@ -1,0 +1,12 @@
+name="exo"
+version="4.20.0"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/e/exo/exo_4.20.0.orig.tar.bz2"
+sha256="4277f799245f1efde01cd917fd538ba6b12cf91c9f8a73fe2035fd5456ec078d"
+depends="libxfce4ui xfconf gettext"
+build() {
+    cd exo-4.20.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

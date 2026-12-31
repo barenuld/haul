@@ -1,0 +1,12 @@
+name="xfce4-settings"
+version="4.20.1"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xfce4-settings/xfce4-settings_4.20.1.orig.tar.bz2"
+sha256="fd0d602853ea75d94024e5baae2d2bf5ca8f8aa4dad7bfd5d08f9ff8afee77b2"
+depends="exo libxfce4ui xfconf garcon libxcursor libxrandr libxi xf86-input-libinput gettext"
+build() {
+    cd xfce4-settings-4.20.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

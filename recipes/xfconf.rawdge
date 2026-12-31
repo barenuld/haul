@@ -1,0 +1,12 @@
+name="xfconf"
+version="4.20.0"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xfconf/xfconf_4.20.0.orig.tar.bz2"
+sha256="8bc43c60f1716b13cf35fc899e2a36ea9c6cdc3478a8f051220eef0f53567efd"
+depends="libxfce4util dbus gettext"
+build() {
+    cd xfconf-4.20.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-introspection
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

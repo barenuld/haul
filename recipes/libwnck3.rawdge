@@ -1,0 +1,11 @@
+name="libwnck3"
+version="43.3"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libw/libwnck3/libwnck3_43.3.orig.tar.xz"
+sha256="6af8ac41a8f067ade1d3caaed254a83423b5f61ad3f7a460fcacbac2e192bdf7"
+depends="gtk3 startup-notification libxres gettext"
+build() {
+    cd libwnck-43.3
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dintrospection=disabled -Dgtk_doc=false
+    ninja -C build
+    DESTDIR="$DESTDIR" meson install -C build
+}

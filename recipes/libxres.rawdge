@@ -1,0 +1,12 @@
+name="libxres"
+version="1.2.1"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libx/libxres/libxres_1.2.1.orig.tar.gz"
+sha256="918fb33c3897b389a1fbb51571c5c04c6b297058df286d8b48faa5af85e88bcc"
+depends="libxext"
+build() {
+    cd libXres-1.2.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

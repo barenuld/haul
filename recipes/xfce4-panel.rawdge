@@ -1,0 +1,12 @@
+name="xfce4-panel"
+version="4.20.8"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xfce4-panel/xfce4-panel_4.20.8.orig.tar.bz2"
+sha256="d69cb1f377953aeb1fb9bdbcef12c246bea66586e3f2868f3b758e0e8ce3d3fe"
+depends="garcon exo libxfce4windowing libwnck3 gettext"
+build() {
+    cd xfce4-panel-4.20.8
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-wayland --disable-introspection --disable-dbusmenu-gtk3
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

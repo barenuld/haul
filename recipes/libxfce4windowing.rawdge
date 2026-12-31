@@ -1,0 +1,12 @@
+name="libxfce4windowing"
+version="4.20.7"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/libx/libxfce4windowing/libxfce4windowing_4.20.7.orig.tar.bz2"
+sha256="01320b279648ab5b13263f8d260bc5958be599e1eaac77c4503598dfcf96c8bb"
+depends="gtk3 libwnck3 libdisplay-info libxrandr libxfce4util gettext"
+build() {
+    cd libxfce4windowing-4.20.7
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-wayland --disable-introspection
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

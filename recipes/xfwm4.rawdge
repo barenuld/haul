@@ -1,0 +1,12 @@
+name="xfwm4"
+version="4.20.0"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xfwm4/xfwm4_4.20.0.orig.tar.bz2"
+sha256="a58b63e49397aa0d8d1dcf0636be93c8bb5926779aef5165e0852890190dcf06"
+depends="libxfce4ui xfconf libwnck3 libxpresent libxrandr libxinerama libxcomposite libxdamage gettext"
+build() {
+    cd xfwm4-4.20.0
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

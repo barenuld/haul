@@ -1,0 +1,12 @@
+name="libxfce4util"
+version="4.20.1"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/libx/libxfce4util/libxfce4util_4.20.1.orig.tar.bz2"
+sha256="84bfc4daab9e466193540c3665eee42b2cf4d24e3f38fc3e8d1e0a2bebe3b8f1"
+depends="glib gettext"
+build() {
+    cd libxfce4util-4.20.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-introspection
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

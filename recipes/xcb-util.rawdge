@@ -1,0 +1,12 @@
+name="xcb-util"
+version="0.4.1"
+source="http://archive.ubuntu.com/ubuntu/pool/main/x/xcb-util/xcb-util_0.4.1.orig.tar.gz"
+sha256="21c6e720162858f15fe686cef833cf96a3e2a79875f84007d76f6d00417f593a"
+depends="libxcb xorgproto"
+build() {
+    cd xcb-util-0.4.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

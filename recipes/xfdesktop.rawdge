@@ -1,0 +1,12 @@
+name="xfdesktop"
+version="4.20.1"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xfdesktop4/xfdesktop4_4.20.1.orig.tar.bz2"
+sha256="acccde849265bbf4093925ba847977b7abf70bb2977e4f78216570e887c157b8"
+depends="libyaml libxfce4windowing libxfce4ui xfconf exo garcon libwnck3 gettext"
+build() {
+    cd xfdesktop-4.20.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-wayland --disable-file-icons --disable-thunarx --disable-notifications
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

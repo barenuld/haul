@@ -1,0 +1,17 @@
+name="xfce4-session"
+version="4.20.4"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/x/xfce4-session/xfce4-session_4.20.4.orig.tar.bz2"
+sha256="805c373378d080754d69dd2f20db95cdc066c89a4f024a41435ca0d66571c402"
+depends="libxfce4windowing libxfce4ui xfconf iceauth libsm xfce4-panel xfwm4 xfdesktop xfce4-settings dbus gettext"
+build() {
+    cd xfce4-session-4.20.4
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-wayland --disable-polkit
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+    mkdir -p "$DESTDIR/usr/bin"
+    printf '%s\n' '#!/bin/sh' '# Start an Xfce session. Use as the last line of ~/.xinitrc.' \
+        'export XDG_CONFIG_DIRS=/usr/etc/xdg XDG_DATA_DIRS=/usr/share' \
+        'exec dbus-run-session -- xfce4-session' > "$DESTDIR/usr/bin/start-xfce"
+    chmod 755 "$DESTDIR/usr/bin/start-xfce"
+}

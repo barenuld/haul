@@ -1,0 +1,12 @@
+name="libxfce4ui"
+version="4.20.2"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/libx/libxfce4ui/libxfce4ui_4.20.2.orig.tar.bz2"
+sha256="5d3d67b1244a10cee0e89b045766c05fe1035f7938f0410ac6a3d8222b5df907"
+depends="xfconf gtk3 libsm startup-notification gettext"
+build() {
+    cd libxfce4ui-4.20.2
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc --disable-introspection --disable-wayland --disable-glibtop --disable-gudev
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}

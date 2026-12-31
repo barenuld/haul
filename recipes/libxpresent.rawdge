@@ -1,0 +1,12 @@
+name="libxpresent"
+version="1.0.1"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/libx/libxpresent/libxpresent_1.0.1.orig.tar.gz"
+sha256="8ebf8567a8f6afe5a64275a2ecfd4c84e957970c27299d964350f60be9f3541d"
+depends="libxext libxfixes libxrandr"
+build() {
+    cd libXpresent-1.0.1
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR"/usr/lib/*.la
+}
