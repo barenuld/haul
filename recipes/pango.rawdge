@@ -6,7 +6,7 @@ depends="glib cairo harfbuzz fribidi fontconfig"
 
 build() {
     cd pango-1.52.1
-    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dintrospection=disabled -Dxft=disabled -Dlibthai=disabled -Dbuild-testsuite=false -Dbuild-examples=false -Dwerror=false
+    meson setup build --prefix=/usr --libdir=lib --buildtype=release ${MESON_FLAGS-} -Dintrospection=disabled -Dxft=disabled -Dlibthai=disabled -Dwerror=false
     ninja -C build
     DESTDIR="$DESTDIR" meson install -C build
 }
