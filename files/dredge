@@ -622,6 +622,15 @@ EOF
 }
 
 case "${1:-}" in
+    install|remove|upgrade|autoremove|clean|mark|unmark|self-update)
+        if [ "$(id -u)" != 0 ] && [ -z "$ROOT" ]; then
+            command -v ssu >/dev/null 2>&1 || die "this operation requires root privileges"
+            exec ssu "$0" "$@"
+        fi
+        ;;
+esac
+
+case "${1:-}" in
     install)     shift; [ $# -ge 1 ] || usage; cmd_install "$@" ;;
     remove)      shift; [ $# -ge 1 ] || usage; cmd_remove "$@" ;;
     list)        cmd_list ;;
