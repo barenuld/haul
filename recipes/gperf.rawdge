@@ -1,11 +1,11 @@
 name="gperf"
 version="3.3"
-source="http://archive.ubuntu.com/ubuntu/pool/universe/g/gperf/gperf_3.3.orig.tar.gz"
+source="https://ftp.gnu.org/gnu/gperf/gperf-3.3.tar.gz"
 sha256="fd87e0aba7e43ae054837afd6cd4db03a3f2693deb3619085e6ed9d8d9604ad8"
 depends=""
 build() {
     cd gperf-3.3
-    ./configure --prefix=/usr
+    CC=clang CXX=clang++ ./configure --prefix=/usr
     make -j"$(nproc)"
     make DESTDIR="$DESTDIR" install
 }
