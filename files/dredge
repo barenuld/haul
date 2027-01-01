@@ -17,6 +17,17 @@ die() { echo "dredge: $*" >&2; exit 1; }
 work="" unlocked=0 locked=0 mounted=0
 bar_active=0 bar_rows=0 bar_cols=80 bar_total=0 bar_done=0 bar_current=""
 
+term_size() {
+    set -- $(stty size 2>/dev/null </dev/tty || echo "0 0")
+    term_rows="${1:-0}" term_cols="${2:-0}"
+    [ "$term_cols" -gt 0 ] || term_cols=80
+}
+
+# The newline keeps the cursor off the bottom row, which is reserved for the bar.
+progress_region() {
+    printf '\n\0337\033[1;%dr\0338\033[1A' $((bar_rows - 1))
+}
+
 progress_draw() {
     [ "$bar_active" = 1 ] || return 0
     local width filled i bar=""
@@ -30,41 +41,51 @@ progress_draw() {
         if [ "$i" -lt "$filled" ]; then bar="${bar}#"; else bar="${bar}-"; fi
         i=$((i + 1))
     done
-    printf '\033[s\033[%d;1H\033[2Kdredge [%s] %d/%d %s\033[u' \
-        "$bar_rows" "$bar" "$bar_done" "$bar_total" "$bar_current"
+    # Cut to the terminal width so the bar never wraps.
+    printf '\0337\033[%d;1H\033[2K%.*s\0338' "$bar_rows" $((bar_cols - 1)) \
+        "dredge [$bar] $bar_done/$bar_total $bar_current"
+}
+
+# Follow terminal resizes, then redraw.
+progress_refresh() {
+    [ "$bar_active" = 1 ] || return 0
+    term_size
+    if [ "$term_rows" != "$bar_rows" ] || [ "$term_cols" != "$bar_cols" ]; then
+        if [ "$term_rows" -le 5 ]; then
+            progress_finish
+            return 0
+        fi
+        [ "$term_rows" -le "$bar_rows" ] || printf '\0337\033[%d;1H\033[2K\0338' "$bar_rows"
+        bar_rows="$term_rows" bar_cols="$term_cols"
+        progress_region
+    fi
+    progress_draw
 }
 
 progress_filter() {
-    local line
+    local line n=0
     while IFS= read -r line || [ -n "$line" ]; do
-        if [ "$bar_active" = 1 ]; then
-            printf '\033[s\033[%d;1H\033[2K\033[u' "$bar_rows"
-        fi
         printf '%s\n' "$line"
-        progress_draw
+        n=$((n + 1))
+        [ $((n % 20)) != 0 ] || progress_refresh
     done
 }
 
 progress_init() {
-    bar_total="$1" bar_done=0 bar_current=""
-    if [ -t 1 ] && [ "$bar_total" -gt 0 ]; then
-        set -- $(stty size 2>/dev/null || echo "24 80")
-        bar_rows="$1" bar_cols="$2"
-        if [ "$bar_rows" -gt 5 ]; then
-            bar_active=1
-            printf '\033[s\033[1;%dr\033[u' $((bar_rows - 1))
-            progress_draw
-            return 0
-        fi
-    fi
-    bar_active=0
+    bar_total="$1" bar_done=0 bar_current="" bar_active=0
+    [ -t 1 ] && [ "$bar_total" -gt 0 ] && [ "${TERM:-dumb}" != dumb ] || return 0
+    term_size
+    [ "$term_rows" -gt 5 ] || return 0
+    bar_rows="$term_rows" bar_cols="$term_cols" bar_active=1
+    progress_region
+    progress_draw
 }
 
 progress_step() {
     bar_done=$((bar_done + 1))
     bar_current="$1"
     if [ "$bar_active" = 1 ]; then
-        progress_draw
+        progress_refresh
     else
         echo "dredge: [$bar_done/$bar_total] $1"
     fi
@@ -72,7 +93,7 @@ progress_step() {
 
 progress_finish() {
     [ "$bar_active" = 1 ] || return 0
-    printf '\033[s\033[%d;1H\033[2K\033[r\033[u' "$bar_rows"
+    printf '\0337\033[r\033[%d;1H\033[2K\0338' "$bar_rows"
     bar_active=0
 }
 
@@ -202,7 +223,7 @@ build_package() {
             if [ -t 1 ]; then
                 curl -fL --progress-bar -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
             else
-                curl -fL -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
+                curl -fsSL -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
             fi
             if echo "$sha256  $file" | sha256sum -c - >/dev/null 2>&1; then
                 ok=1
@@ -221,10 +242,18 @@ build_package() {
     tar -xf "$file" -C "$b/build"
     export DESTDIR="$b/dest" CC=cc CXX=c++ AR=llvm-ar RANLIB=llvm-ranlib
     echo "dredge: building $pkg $version"
+    # Not inside if/!/&&/||: the shell ignores "set -e" there.
+    rc=0
+    set +e
     if [ "${DREDGE_VERBOSE:-0}" = 1 ]; then
-        ( cd "$b/build" && set -e && build ) 2>&1 | tee "$LOGS/$pkg.log" | progress_filter
-    elif ! ( cd "$b/build" && set -e && build ) >"$LOGS/$pkg.log" 2>&1; then
-        progress_finish
+        ( set -e; cd "$b/build"; build ) 2>&1 | tee "$LOGS/$pkg.log" | progress_filter
+        rc=$?
+    else
+        ( set -e; cd "$b/build"; build ) >"$LOGS/$pkg.log" 2>&1
+        rc=$?
+    fi
+    set -e
+    if [ "$rc" != 0 ]; then
         echo "dredge: build failed for $pkg, last lines of $LOGS/$pkg.log:" >&2
         tail -n 40 "$LOGS/$pkg.log" >&2
         die "build failed: $pkg"
@@ -303,7 +332,7 @@ do_install() {
     progress_init "$total"
     for p in $order; do
         bar_current="$p"
-        progress_draw
+        progress_refresh
         install_package "$p"
         progress_step "$p"
     done
@@ -453,7 +482,9 @@ outdated_list() {
     work="$(mktemp -d)"
     mkdir "$work/recipes"
     for pkg in $(installed_list); do
-        fetch_recipe "$pkg" 2>/dev/null || continue
+        # Subshell: fetch_recipe exits on failure, which would end the whole check.
+        ( fetch_recipe "$pkg" ) 2>/dev/null \
+            || { echo "dredge: no recipe for $pkg, skipped" >&2; continue; }
         version="$(field "$pkg" version)"
         id="$version-$(sha256sum "$work/recipes/$pkg" | cut -c1-12)"
         if [ ! -f "$DB/$pkg.id" ] || [ "$(cat "$DB/$pkg.id")" != "$id" ]; then
@@ -583,7 +614,7 @@ cmd_clean() {
     if [ $# -ge 1 ] && [ "$1" != "--all" ]; then
         for pkg in "$@"; do
             check_name "$pkg"
-            for f in "$STORE/$pkg"-*.tar.gz; do
+            for f in "$STORE/$pkg"-[0-9]*.tar.gz; do
                 [ -e "$f" ] || continue
                 freed=$((freed + $(wc -c < "$f")))
                 rm -f "$f"
