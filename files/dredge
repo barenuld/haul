@@ -221,7 +221,14 @@ build_package() {
     tar -xf "$file" -C "$b/build"
     export DESTDIR="$b/dest" CC=cc CXX=c++ AR=llvm-ar RANLIB=llvm-ranlib
     echo "dredge: building $pkg $version"
-    ( cd "$b/build" && set -e && build ) 2>&1 | tee "$LOGS/$pkg.log" | progress_filter
+    if [ "${DREDGE_VERBOSE:-0}" = 1 ]; then
+        ( cd "$b/build" && set -e && build ) 2>&1 | tee "$LOGS/$pkg.log" | progress_filter
+    elif ! ( cd "$b/build" && set -e && build ) >"$LOGS/$pkg.log" 2>&1; then
+        progress_finish
+        echo "dredge: build failed for $pkg, last lines of $LOGS/$pkg.log:" >&2
+        tail -n 40 "$LOGS/$pkg.log" >&2
+        die "build failed: $pkg"
+    fi
     progress_draw
     [ -n "$(find "$DESTDIR" -type f -o -type l)" ] || die "the recipe installed no files: $pkg"
     tar -C "$DESTDIR" -czf "$out.partial" .
