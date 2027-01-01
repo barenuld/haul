@@ -20,7 +20,7 @@ bar_active=0 bar_rows=0 bar_cols=80 bar_total=0 bar_done=0 bar_current=""
 progress_draw() {
     [ "$bar_active" = 1 ] || return 0
     local width filled i bar=""
-    width=$((bar_cols - 30))
+    width=$((bar_cols - 38))
     [ "$width" -lt 10 ] && width=10
     [ "$width" -gt 40 ] && width=40
     filled=0
@@ -30,13 +30,16 @@ progress_draw() {
         if [ "$i" -lt "$filled" ]; then bar="${bar}#"; else bar="${bar}-"; fi
         i=$((i + 1))
     done
-    printf '\033[s\033[%d;1H\033[2K dredge [%s] %d/%d %s\033[u' \
+    printf '\033[s\033[%d;1H\033[2Kdredge [%s] %d/%d %s\033[u' \
         "$bar_rows" "$bar" "$bar_done" "$bar_total" "$bar_current"
 }
 
 progress_filter() {
     local line
     while IFS= read -r line || [ -n "$line" ]; do
+        if [ "$bar_active" = 1 ]; then
+            printf '\033[s\033[%d;1H\033[2K\033[u' "$bar_rows"
+        fi
         printf '%s\n' "$line"
         progress_draw
     done
