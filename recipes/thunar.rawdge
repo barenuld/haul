@@ -1,0 +1,14 @@
+name="thunar"
+version="4.20.9"
+source="http://archive.ubuntu.com/ubuntu/pool/universe/t/thunar/thunar_4.20.9.orig.tar.bz2"
+sha256="eb09869ce93b12ed285678967f55f243c833f2baf2fb10c9844ac7648d9270cb"
+depends="libxfce4ui exo xfconf pcre2 xfce4-panel gettext"
+build() {
+    cd thunar-4.20.9
+    ./configure --prefix=/usr --libdir=/usr/lib ${CONFIGURE_FLAGS-} --disable-static --sysconfdir=/usr/etc \
+        --disable-introspection --disable-wayland --disable-gudev --disable-notifications \
+        --disable-exif --enable-pcre2
+    make -j"$(nproc)"
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -exec rm -f {} +
+}
