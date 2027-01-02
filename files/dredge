@@ -97,6 +97,51 @@ progress_finish() {
     bar_active=0
 }
 
+# Spinner on the current line. It runs in the background while the real work stays
+# in the foreground, so Ctrl-C still stops curl and the compiler.
+spin_pid=""
+spin_line() {
+    local frame="$1" label="$2" file="$3" hdr="$4" total have pct i bar=""
+    if [ -z "$file" ]; then
+        printf '\r\033[K%.*s' $((term_cols - 1)) "$label [$frame]"
+        return 0
+    fi
+    total=$(tr -d '\r' 2>/dev/null <"$hdr" | sed -n 's/^[Cc]ontent-[Ll]ength: *//p' | tail -n 1)
+    have=$(wc -c 2>/dev/null <"$file") || have=0
+    pct=0
+    [ "${total:-0}" -gt 0 ] && pct=$((have * 100 / total))
+    [ "$pct" -gt 100 ] && pct=100
+    i=0
+    while [ "$i" -lt 20 ]; do
+        if [ "$i" -lt $((pct / 5)) ]; then bar="${bar}#"; else bar="${bar}-"; fi
+        i=$((i + 1))
+    done
+    printf '\r\033[K%.*s' $((term_cols - 1)) "$label [$frame] [$bar] $pct%"
+}
+
+spin_start() {
+    [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] || return 0
+    term_size
+    (
+        set +e
+        while kill -0 $$ 2>/dev/null; do
+            for frame in '|' '/' '-' '\'; do
+                spin_line "$frame" "$@"
+                sleep 0.2 2>/dev/null || sleep 1
+            done
+        done
+    ) &
+    spin_pid=$!
+}
+
+spin_stop() {
+    [ -n "$spin_pid" ] || return 0
+    kill "$spin_pid" 2>/dev/null || :
+    wait "$spin_pid" 2>/dev/null || :
+    spin_pid=""
+    printf '\r\033[K'
+}
+
 cleanup() {
     status=$?
     progress_finish
@@ -220,13 +265,20 @@ build_package() {
     if [ ! -f "$file" ] || ! echo "$sha256  $file" | sha256sum -c - >/dev/null 2>&1; then
         ok=0
         for url in "$source" $mirrors "$HAUL/files/${source##*/}"; do
-            if [ -t 1 ]; then
-                curl -fL --progress-bar -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
-            else
-                curl -fsSL -o "$file" "$url" || { echo "dredge: download failed, trying next mirror: $url" >&2; continue; }
+            rm -f "$file"
+            : > "$work/headers"
+            spin_start "dredge: downloading $pkg" "$file" "$work/headers"
+            rc=0
+            curl -fsSL -D "$work/headers" -o "$file" "$url" 2>"$work/curl.err" || rc=$?
+            spin_stop
+            if [ "$rc" != 0 ]; then
+                cat "$work/curl.err" >&2
+                echo "dredge: download failed, trying next mirror: $url" >&2
+                continue
             fi
             if echo "$sha256  $file" | sha256sum -c - >/dev/null 2>&1; then
                 ok=1
+                echo "dredge: downloaded $pkg [####################] 100%"
                 break
             fi
             echo "dredge: sha256 mismatch from $url, trying next mirror" >&2
@@ -241,16 +293,19 @@ build_package() {
     mkdir -p "$b/build" "$b/dest"
     tar -xf "$file" -C "$b/build"
     export DESTDIR="$b/dest" CC=cc CXX=c++ AR=llvm-ar RANLIB=llvm-ranlib
-    echo "dredge: building $pkg $version"
     # Not inside if/!/&&/||: the shell ignores "set -e" there.
     rc=0
     set +e
     if [ "${DREDGE_VERBOSE:-0}" = 1 ]; then
+        echo "dredge: building $pkg $version"
         ( set -e; cd "$b/build"; build ) 2>&1 | tee "$LOGS/$pkg.log" | progress_filter
         rc=$?
     else
+        spin_start "dredge: building $pkg $version" "" ""
+        [ -n "$spin_pid" ] || echo "dredge: building $pkg $version"
         ( set -e; cd "$b/build"; build ) >"$LOGS/$pkg.log" 2>&1
         rc=$?
+        spin_stop
     fi
     set -e
     if [ "$rc" != 0 ]; then
