@@ -1,0 +1,21 @@
+name="librsvg"
+version="2.58.0"
+source="http://archive.ubuntu.com/ubuntu/pool/main/libr/librsvg/librsvg_2.58.0+dfsg.orig.tar.xz"
+sha256="5e59425031069e9310207664e8fd75004d1dc7ce09f1750f7978aa8e87ab7e49"
+depends="glib cairo pango gdk-pixbuf libxml2 freetype harfbuzz pkgconf"
+build() {
+    cd librsvg-2.58.0
+    export CARGO_HOME="$PWD/../cargo-home"
+    # musl links statically by default, which proc-macro crates cannot use.
+    export RUSTFLAGS="-C target-feature=-crt-static"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static \
+        --disable-gtk-doc --disable-introspection --disable-vala
+    # Building without --target makes RUSTFLAGS apply to proc-macros too.
+    make CARGO_TARGET_ARGS= RUST_TARGET_SUBDIR=release
+    make CARGO_TARGET_ARGS= RUST_TARGET_SUBDIR=release DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # Register the SVG loader with gdk-pixbuf.
+    m="$(pkg-config --variable=gdk_pixbuf_moduledir gdk-pixbuf-2.0)"
+    LD_LIBRARY_PATH="$DESTDIR/usr/lib" gdk-pixbuf-query-loaders "$DESTDIR$m"/*.so \
+        | sed "s|$DESTDIR||" > "$DESTDIR${m%/*}/loaders.cache"
+}
